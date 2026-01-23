@@ -1,6 +1,5 @@
 import streamlit as st
 import pandas as pd
-import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 import plotly.express as px
 import plotly.graph_objects as go
@@ -28,11 +27,11 @@ model.fit(X, y)
 # -----------------------------
 # 3. Streamlit interface
 # -----------------------------
+st.set_page_config(page_title="Diseases Prediction")
 st.title("🩺 Diseases Prediction")
 
 # --- Prediction section ---
-# st.header("🔍 Predict disease")
-
+st.header("📝 Input your details and symptoms:")
 sex = st.selectbox("Sex:", ["Male", "Female"])
 age = st.slider("Age:", min_value=0, max_value=120)
 height = st.slider("Height (cm):", min_value=0, max_value=250)
@@ -59,7 +58,7 @@ if st.button("🔍 Predict"):
         title={'text': "Body Mass Index (BMI)"},
         gauge={
             'axis': {'range': [0, 40]},
-            'bar': {'color': "darkred"},
+            'bar': {'color': "blue"},
             'steps': [
                 {'range': [0, 18.5], 'color': "lightblue"},
                 {'range': [18.5, 25], 'color': "lightgreen"},
@@ -86,14 +85,16 @@ if st.button("🔍 Predict"):
     else:
         st.error("You are in the **obese** category.")
 
-    st.markdown("""
-    ### 📖 BMI Categories (Adults)
-    - **BMI < 18.5**: Underweight  
-    - **18.5 ≤ BMI < 24.9**: Normal weight  
-    - **25 ≤ BMI < 29.9**: Overweight  
-    - **BMI ≥ 30**: Obese  
-    """)
+    # Display BMI categories table
+    st.subheader("📖 BMI Categories (Adults)")
+    bmi_summary = pd.DataFrame({
+        "Category": ["Underweight", "Normal weight", "Overweight", "Obese"],
+        "BMI Range": ["< 18.5", "18.5 - 24.9", "25 - 29.9", ">= 30"],
+        "Color": ["Light blue", "Light green", "Orange", "Red"]
+    })
+    st.table(bmi_summary)
 
+    # PREDICTION
     prediction = model.predict([input_data])[0]
     proba = model.predict_proba([input_data])[0]
     # st.success(f"👉 You may have: **{prediction}**")
@@ -105,8 +106,6 @@ if st.button("🔍 Predict"):
     }).sort_values(by="Probability (%)", ascending=False).head(5)
 
     st.header("Top 5 diseases with highest probability you may have:")
-    # st.table(proba_df)
-
     # Draw bar chart with %
     fig = px.bar(
         proba_df,
